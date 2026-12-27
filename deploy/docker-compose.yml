@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ayanplay
+      MYSQL_USER: ayanplay
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The Compose-only network uses MySQL 8.4's default caching_sha2_password
+      # auth without TLS; key retrieval is limited to this private app/DB link.
+      DATABASE_URL: mysql://ayanplay:${MYSQL_PASSWORD}@db:3306/ayanplay?allowPublicKeyRetrieval=true
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-ayanahmedhasan9@gmail.com}
+      ADMIN_HANDLE: ${ADMIN_HANDLE:-33228800A}
+      OWNER_ADMIN_EMAIL: ${ADMIN_EMAIL:-ayanahmedhasan9@gmail.com}
+      OWNER_ADMIN_HANDLE: ${ADMIN_HANDLE:-33228800A}
+      PORT: "3000"
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+volumes:
+  db_data:

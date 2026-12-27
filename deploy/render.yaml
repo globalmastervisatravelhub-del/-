@@ -1,0 +1,19 @@
+# Render Blueprint example (optional alternative to Docker Compose).
+# Set the secret env values in the Render dashboard; never commit them.
+services:
+  - type: web
+    name: ayanplay
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: BETTER_AUTH_URL
+        sync: false
